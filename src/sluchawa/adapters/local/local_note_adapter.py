@@ -5,11 +5,16 @@ from pathlib import Path
 from loguru import logger
 
 TEMP_PATH = Path(tempfile.gettempdir()) / "sluchawa_notes"
-DEFAULT_OUTPUT_DIR = Path.cwd() / "sluchawa_notes"
+
 
 class LocalNoteAdapter:
-    def __init__(self, output_dir: Path | str = DEFAULT_OUTPUT_DIR):
-        self._output_dir: Path = Path(output_dir)
+    def __init__(self, output_dir: Path | str | None = None):
+        self._output_dir = (
+            Path(output_dir)
+            if output_dir is not None
+            else Path.cwd() / "sluchawa_notes"
+        )
+        self._output_dir = self._output_dir.resolve()
 
     def send(self, message: str) -> None:
         output_dir = self._resolve_output_dir()
@@ -26,7 +31,9 @@ class LocalNoteAdapter:
                 "Local note has been sent successfully at {}", output_dir / file_name
             )
         except Exception:  # noqa: BLE001
-            logger.exception("There was an error while saving note at {}", output_dir / file_name)
+            logger.exception(
+                "There was an error while saving note at {}", output_dir / file_name
+            )
 
     def _resolve_output_dir(self) -> Path | None:
         output_dir = self._output_dir
@@ -50,9 +57,7 @@ class LocalNoteAdapter:
         try:
             TEMP_PATH.mkdir(parents=True, exist_ok=True)
         except Exception:  # noqa: BLE001
-            logger.exception(
-                "Fallback directory {} is not usable either.", TEMP_PATH
-            )
+            logger.exception("Fallback directory {} is not usable either.", TEMP_PATH)
             return None
 
         logger.warning("Note will be saved in fallback directory: {}", TEMP_PATH)
