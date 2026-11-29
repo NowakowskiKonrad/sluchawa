@@ -15,6 +15,7 @@ class LocalNoteAdapter:
         output_dir = self._resolve_output_dir()
 
         if output_dir is None:
+            logger.error("Unable to save note - output directory not provided.")
             return
 
         file_name = time.strftime("%Y-%m-%d_%H-%M-%S_note.md")
@@ -25,7 +26,7 @@ class LocalNoteAdapter:
                 "Local note has been sent successfully at {}", output_dir / file_name
             )
         except Exception:  # noqa: BLE001
-            logger.exception("There is an error while saving note at {}", output_dir / file_name)
+            logger.exception("There was an error while saving note at {}", output_dir / file_name)
 
     def _resolve_output_dir(self) -> Path | None:
         output_dir = self._output_dir
@@ -43,18 +44,14 @@ class LocalNoteAdapter:
                 )
             else:
                 logger.exception(
-                    "There is an error while creating directory at {}", output_dir
+                    "There was an error while creating directory at {}", output_dir
                 )
-
-        if output_dir == TEMP_PATH:
-            logger.error("Fallback directory {} is not usable either.", TEMP_PATH)
-            return None
 
         try:
             TEMP_PATH.mkdir(parents=True, exist_ok=True)
         except Exception:  # noqa: BLE001
             logger.exception(
-                "There is an error while creating fallback directory at {}", TEMP_PATH
+                "Fallback directory {} is not usable either.", TEMP_PATH
             )
             return None
 
