@@ -14,6 +14,7 @@ After collecting all the audio required and getting stop command it should add p
 """
 
 
+
 class DiscordAudioInputAdapter:
     def __init__(self, domain_port: AudioInputPort, voice_client: VoiceClient):
         self._domain_port = domain_port

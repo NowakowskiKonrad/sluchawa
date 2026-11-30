@@ -2,7 +2,7 @@ import pytest
 from pathlib import Path
 from unittest.mock import MagicMock, call
 
-from sluchawa.adapters.discord.audio_input_adapter import DiscordAudioInputAdapter
+from sluchawa.adapters.discord.discord_audio_input_adapter import DiscordAudioInputAdapter
 
 MODULE_PATH = "sluchawa.adapters.discord.audio_input_adapter"
 
