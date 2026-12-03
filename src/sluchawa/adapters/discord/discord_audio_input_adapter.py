@@ -27,7 +27,7 @@ class DiscordAudioInputAdapter:
         self.session_id = str(uuid.uuid4())
         self._output_dir = Path(f"/tmp/sluchawa_records/{self.session_id}")
         self._output_dir.mkdir(parents=True, exist_ok=True)
-        self._sink = discord.sinks.OGGSink()
+        self._sink = discord.sinks.WaveSink()
         self._voice_client.start_recording(
             self._sink,
             self.add_audio_to_queue
@@ -37,8 +37,7 @@ class DiscordAudioInputAdapter:
         self._voice_client.stop_recording()
 
     def add_audio_to_queue(self, error: Exception | None) -> None:
-        if error:
-            logger.error(f"There was an error while recording: {error}")
+
 
         if not self._output_dir or not self._sink:
             return
@@ -46,6 +45,7 @@ class DiscordAudioInputAdapter:
         saved_paths: list[Path] = []
 
         for user_id, audio in self._sink.audio_data.items():
+            audio.file.seek(0)
             file_path = self._output_dir / f"{user_id}.ogg"
             with open(file_path, "wb") as f:
                 f.write(audio.file.read())
