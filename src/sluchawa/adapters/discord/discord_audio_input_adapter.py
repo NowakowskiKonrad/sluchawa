@@ -25,9 +25,9 @@ class DiscordAudioInputAdapter:
 
     def start_recording(self) -> None:
         self.session_id = str(uuid.uuid4())
-        self._output_dir = Path(f"/tmp/sluchawa_records/{self.session_id}")
+        self._output_dir = Path(f"./tmp/sluchawa_records/{self.session_id}")
         self._output_dir.mkdir(parents=True, exist_ok=True)
-        self._sink = discord.sinks.WaveSink()
+        self._sink = discord.sinks.OGGSink()
         self._voice_client.start_recording(
             self._sink,
             self.add_audio_to_queue
@@ -36,15 +36,22 @@ class DiscordAudioInputAdapter:
     def stop_recording(self) -> None:
         self._voice_client.stop_recording()
 
-    def add_audio_to_queue(self, error: Exception | None) -> None:
+    def add_audio_to_queue(self,
+                           sink: discord.sinks.OGGSink | None = None,
+                           *args: object,
+                           error: Exception | None = None) -> None:
+        if error is not None:
+            logger.error(f"There was an error while recording: {error}")
 
-
-        if not self._output_dir or not self._sink:
+        active_sink = sink or self._sink
+        if not self._output_dir or active_sink is None:
             return
+
+        active_sink.cleanup()
 
         saved_paths: list[Path] = []
 
-        for user_id, audio in self._sink.audio_data.items():
+        for user_id, audio in active_sink.audio_data.items():
             audio.file.seek(0)
             file_path = self._output_dir / f"{user_id}.ogg"
             with open(file_path, "wb") as f:
