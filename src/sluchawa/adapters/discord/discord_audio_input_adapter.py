@@ -1,3 +1,4 @@
+import re
 import uuid
 from pathlib import Path
 
@@ -25,7 +26,7 @@ class DiscordAudioInputAdapter:
 
     def start_recording(self) -> None:
         self.session_id = str(uuid.uuid4())
-        self._output_dir = Path(f"./tmp/sluchawa_records/{self.session_id}")
+        self._output_dir = Path(f"./recordings") / self.session_id
         self._output_dir.mkdir(parents=True, exist_ok=True)
         self._sink = discord.sinks.OGGSink()
         self._voice_client.start_recording(
@@ -49,9 +50,12 @@ class DiscordAudioInputAdapter:
 
         saved_paths: list[Path] = []
 
-        for user_id, audio in active_sink.audio_data.items():
+        for user, audio in active_sink.audio_data.items():
+            raw_username = getattr(user, "name", str(user))
+            username = re.sub(r'[<>:"/\\|?*\s]+', "_", raw_username.strip()).strip("._") or "unknown_user"
+
             audio.file.seek(0)
-            file_path = self._output_dir / f"{user_id}.ogg"
+            file_path = self._output_dir / f"{username}.ogg"
             with open(file_path, "wb") as f:
                 f.write(audio.file.read())
 
