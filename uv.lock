@@ -1755,6 +1755,12 @@ dependencies = [
     { name = "typing-extensions" },
 ]
 
+[package.optional-dependencies]
+voice = [
+    { name = "davey" },
+    { name = "pynacl" },
+]
+
 [[package]]
 name = "pycparser"
 version = "3.12"
@@ -2060,13 +2066,11 @@ name = "sluchawa"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
-    { name = "davey" },
     { name = "faster-whisper" },
     { name = "langchain" },
     { name = "loguru" },
     { name = "mypy" },
-    { name = "py-cord" },
-    { name = "pynacl" },
+    { name = "py-cord", extra = ["voice"] },
     { name = "pytest" },
     { name = "ruff" },
 ]
@@ -2079,13 +2083,11 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "davey", specifier = ">=0.1.4,<0.2.0" },
     { name = "faster-whisper", specifier = ">=1.2.1" },
     { name = "langchain", specifier = ">=1.4.7" },
     { name = "loguru", specifier = ">=0.8.0" },
     { name = "mypy", specifier = ">=2.4.1" },
-    { name = "py-cord", git = "https://github.com/Pycord-Development/pycord?rev=673a315f97f4d0351e680ec988c4e16c09077038" },
-    { name = "pynacl", specifier = ">=1.6.2,<1.7" },
+    { name = "py-cord", extras = ["voice"], git = "https://github.com/Pycord-Development/pycord?rev=673a315f97f4d0351e680ec988c4e16c09077038" },
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "ruff", specifier = ">=0.17.4" },
 ]

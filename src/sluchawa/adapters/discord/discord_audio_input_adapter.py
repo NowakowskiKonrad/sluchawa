@@ -36,7 +36,7 @@ class DiscordAudioInputAdapter:
     def stop_recording(self) -> None:
         self._voice_client.stop_recording()
 
-    def add_audio_to_queue(self,
+    async def add_audio_to_queue(self,
                            sink: discord.sinks.OGGSink | None = None,
                            *args: object,
                            error: Exception | None = None) -> None:
@@ -46,8 +46,6 @@ class DiscordAudioInputAdapter:
         active_sink = sink or self._sink
         if not self._output_dir or active_sink is None:
             return
-
-        active_sink.cleanup()
 
         saved_paths: list[Path] = []
 

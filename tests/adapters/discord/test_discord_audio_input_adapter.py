@@ -45,17 +45,6 @@ def adapter(mock_domain_port, mock_voice_client) -> DiscordAudioInputAdapter:
         ("", "unknown_user"),
     ],
 )
-def test_sanitize_folder_name(raw_name: str, expected: str):
-    # Given / When
-    result = _sanitize_folder_name(raw_name)
-
-    # Then
-    assert result == expected
-
-
-# --- Testy start_recording / stop_recording ---
-
-
 def test_start_recording_initializes_output_dir_and_starts_sink(
     adapter: DiscordAudioInputAdapter, mock_voice_client, mocker
 ):

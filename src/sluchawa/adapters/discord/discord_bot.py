@@ -6,8 +6,6 @@ from loguru import logger
 from sluchawa.adapters.discord.discord_audio_input_adapter import DiscordAudioInputAdapter
 from sluchawa.ports.audio_input_port import AudioInputPort
 
-from sluchawa.adapters.discord.dave_patch import apply_dave_receive_path
-
 
 class SluchawaBot(commands.Bot):
     def __init__(self, domain_port: AudioInputPort, *args, **kwargs) -> None:
@@ -32,7 +30,6 @@ class SluchawaBot(commands.Bot):
         await super().close()
 
 def create_bot(domain_port: AudioInputPort) -> SluchawaBot:
-    apply_dave_receive_path()
     intents = discord.Intents.default()
     intents.voice_states = True
 
