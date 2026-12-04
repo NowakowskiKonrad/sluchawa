@@ -8,21 +8,17 @@ class AudioDispatcher:
         self._audio_queue = audio_queue
 
     def submit_audio(self, paths: list[Path]) -> None:
-        valid_paths = [path for path in paths if self._is_valid(path)]
-        for path in paths:
-            valid_path = self._validate_audio_file(path)
-            if valid_path is not None:
-                valid_paths.append(valid_path)
+        valid_paths = [path for path in paths if self._is_audio_file_valid(path)]
 
-            if not valid_paths:
-                logger.warning("No valid audio files in batch. Nothing dispatched")
-                return
+        if not valid_paths:
+            logger.warning("No valid audio files in batch. Nothing dispatched")
+            return
 
         try:
             self._audio_queue.put_nowait(valid_paths)
-            logger.info(f"Audio dispatched {path}")
+            logger.info(f"Audio dispatched ({len(valid_paths)} audio files): {valid_paths}")
         except queue.Full:
-            logger.error(f"Queue full - maxsize={self._audio_queue.maxsize}. File {path} rejected")
+            logger.error(f"Queue is full (Maxsize = {self._audio_queue.maxsize}). Nothing dispatched")
 
     def _is_audio_file_valid(self, path: Path) -> bool:
         if not path.exists() or not path.is_file():
