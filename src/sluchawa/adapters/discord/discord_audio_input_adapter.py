@@ -2,8 +2,6 @@ import re
 import uuid
 from pathlib import Path
 
-from loguru import logger
-
 import discord
 from discord.voice import VoiceClient
 from sluchawa.ports.audio_input_port import AudioInputPort
@@ -13,8 +11,6 @@ That's where discord bot actually interacts with domain code.
 
 After collecting all the audio required and getting stop command it should add paths to audio file to queue.
 """
-
-
 
 class DiscordAudioInputAdapter:
     def __init__(self, domain_port: AudioInputPort, voice_client: VoiceClient):
@@ -37,13 +33,7 @@ class DiscordAudioInputAdapter:
     def stop_recording(self) -> None:
         self._voice_client.stop_recording()
 
-    async def add_audio_to_queue(self,
-                           sink: discord.sinks.OGGSink | None = None,
-                           *args: object,
-                           error: Exception | None = None) -> None:
-        if error is not None:
-            logger.error(f"There was an error while recording: {error}")
-
+    async def add_audio_to_queue(self, sink: discord.sinks.OGGSink) -> None:
         active_sink = sink or self._sink
         if not self._output_dir or active_sink is None:
             return

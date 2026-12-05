@@ -40,7 +40,9 @@ def create_bot(domain_port: AudioInputPort) -> SluchawaBot:
         if bot._active_adapter is not None:
             await ctx.respond("Recording is running already.", ephemeral=True)
             return
+
         voice_state = getattr(ctx.user, "voice", None)
+
         if not voice_state or not voice_state.channel:
             await ctx.respond("Join voice channel firstly.", ephemeral=True)
             return
@@ -58,27 +60,34 @@ def create_bot(domain_port: AudioInputPort) -> SluchawaBot:
             domain_port=bot._domain_port,
             voice_client=voice_client
         )
+
+        member = ctx.guild.me
+        await member.edit(nick="🔴 RECORDING")
+
         adapter.start_recording()
         bot._active_adapter = adapter
 
-        await ctx.followup.send(f"Recording at channel {channel.name} started.", ephemeral=True)
+        await ctx.followup.send(f"Recording at channel {channel.name} started.", ephemeral=None)
 
     @bot.slash_command(name="record_stop", description="Stop recording and leave voice channel")
     async def record_stop(ctx: discord.ApplicationContext) -> None:
         if bot._active_adapter is None:
-            await ctx.respond("None of recordings is active now.", ephemeral=True)
+            await ctx.respond("None of recordings are active now.", ephemeral=True)
             return
 
         await ctx.defer(ephemeral=True)
         adapter = bot._active_adapter
-        bot._active_adapter = None
 
+        member = ctx.guild.me
+        await member.edit(nick="Słuchawa")
+
+        bot._active_adapter = None
         adapter.stop_recording()
 
         if ctx.voice_client is not None:
             await ctx.voice_client.disconnect()
 
-        await ctx.followup.send("The recording stopped and files were send to queue,", ephemeral=True)
+        await ctx.followup.send("The recording stopped", ephemeral=True)
 
     return bot
 

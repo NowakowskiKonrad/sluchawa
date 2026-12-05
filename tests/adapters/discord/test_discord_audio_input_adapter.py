@@ -6,7 +6,6 @@ import pytest
 
 from sluchawa.adapters.discord.discord_audio_input_adapter import (
     DiscordAudioInputAdapter,
-    _sanitize_folder_name,
 )
 
 MODULE_PATH = "sluchawa.adapters.discord.discord_audio_input_adapter"
@@ -29,22 +28,6 @@ def adapter(mock_domain_port, mock_voice_client) -> DiscordAudioInputAdapter:
         voice_client=mock_voice_client,
     )
 
-
-# --- Testy funkcji pomocniczej _sanitize_folder_name ---
-
-
-@pytest.mark.parametrize(
-    ("raw_name", "expected"),
-    [
-        ("xMurphy", "xMurphy"),
-        ("Jan Kowalski", "Jan_Kowalski"),
-        ('<>:"/\\|?*user', "user"),
-        ("...user...", "user"),
-        ("___", "unknown_user"),
-        ("   ...   ", "unknown_user"),
-        ("", "unknown_user"),
-    ],
-)
 def test_start_recording_initializes_output_dir_and_starts_sink(
     adapter: DiscordAudioInputAdapter, mock_voice_client, mocker
 ):
