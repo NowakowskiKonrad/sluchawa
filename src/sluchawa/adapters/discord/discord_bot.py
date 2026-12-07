@@ -3,7 +3,10 @@ import discord
 from discord.ext import commands
 
 from loguru import logger
-from sluchawa.adapters.discord.discord_audio_input_adapter import DiscordAudioInputAdapter
+from sluchawa.adapters.discord.discord_audio_input_adapter import (
+    DiscordAudioInputAdapter,
+)
+
 from sluchawa.ports.audio_input_port import AudioInputPort
 
 
@@ -14,13 +17,17 @@ class SluchawaBot(commands.Bot):
         self._active_adapter: DiscordAudioInputAdapter | None = None
 
     async def on_ready(self) -> None:
-        logger.info("Bot logged in as {} (id={})", self.user, self.user.id if self.user else "unknown")
+        logger.info(
+            "Bot logged in as {} (id={})",
+            self.user,
+            self.user.id if self.user else "unknown",
+        )
 
     async def close(self) -> None:
         if self._active_adapter is not None:
             try:
                 self._active_adapter.stop_recording()
-            except Exception: # noqa: BLE001
+            except Exception:  # noqa: BLE001
                 logger.exception("Failed to stop active recording during bot shutdown")
             self._active_adapter = None
 
@@ -29,13 +36,16 @@ class SluchawaBot(commands.Bot):
 
         await super().close()
 
+
 def create_bot(domain_port: AudioInputPort) -> SluchawaBot:
     intents = discord.Intents.default()
     intents.voice_states = True
 
     bot = SluchawaBot(domain_port=domain_port, intents=intents)
 
-    @bot.slash_command(name="record_start", description="Join voice channel and start recording")
+    @bot.slash_command(
+        name="record_start", description="Join voice channel and start recording"
+    )
     async def record_start(ctx: discord.ApplicationContext) -> None:
         if bot._active_adapter is not None:
             await ctx.respond("Recording is running already.", ephemeral=True)
@@ -57,8 +67,7 @@ def create_bot(domain_port: AudioInputPort) -> SluchawaBot:
             await voice_client.move_to(channel)
 
         adapter = DiscordAudioInputAdapter(
-            domain_port=bot._domain_port,
-            voice_client=voice_client
+            domain_port=bot._domain_port, voice_client=voice_client
         )
 
         member = ctx.guild.me
@@ -69,7 +78,9 @@ def create_bot(domain_port: AudioInputPort) -> SluchawaBot:
 
         await ctx.followup.send(f"Recording at channel {channel.name} started.")
 
-    @bot.slash_command(name="record_stop", description="Stop recording and leave voice channel")
+    @bot.slash_command(
+        name="record_stop", description="Stop recording and leave voice channel"
+    )
     async def record_stop(ctx: discord.ApplicationContext) -> None:
         if bot._active_adapter is None:
             await ctx.respond("None of recordings are active now.", ephemeral=True)
@@ -90,6 +101,7 @@ def create_bot(domain_port: AudioInputPort) -> SluchawaBot:
         await ctx.followup.send("The recording stopped")
 
     return bot
+
 
 def run_bot(domain_port: AudioInputPort, token: str | None = None) -> None:
     bot_token = token or os.getenv("DISCORD_BOT_TOKEN")
