@@ -47,7 +47,7 @@ def create_bot(domain_port: AudioInputPort) -> SluchawaBot:
             await ctx.respond("Join voice channel firstly.", ephemeral=True)
             return
 
-        await ctx.defer(ephemeral=True)
+        await ctx.defer()
         channel = voice_state.channel
 
         voice_client = ctx.voice_client
@@ -67,7 +67,7 @@ def create_bot(domain_port: AudioInputPort) -> SluchawaBot:
         adapter.start_recording()
         bot._active_adapter = adapter
 
-        await ctx.followup.send(f"Recording at channel {channel.name} started.", ephemeral=None)
+        await ctx.followup.send(f"Recording at channel {channel.name} started.")
 
     @bot.slash_command(name="record_stop", description="Stop recording and leave voice channel")
     async def record_stop(ctx: discord.ApplicationContext) -> None:
@@ -75,7 +75,7 @@ def create_bot(domain_port: AudioInputPort) -> SluchawaBot:
             await ctx.respond("None of recordings are active now.", ephemeral=True)
             return
 
-        await ctx.defer(ephemeral=True)
+        await ctx.defer()
         adapter = bot._active_adapter
 
         member = ctx.guild.me
@@ -87,7 +87,7 @@ def create_bot(domain_port: AudioInputPort) -> SluchawaBot:
         if ctx.voice_client is not None:
             await ctx.voice_client.disconnect()
 
-        await ctx.followup.send("The recording stopped", ephemeral=True)
+        await ctx.followup.send("The recording stopped")
 
     return bot
 
