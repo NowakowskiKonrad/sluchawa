@@ -1,12 +1,12 @@
 import os
-import discord
-from discord.ext import commands
 
 from loguru import logger
+
+import discord
+from discord.ext import commands
 from sluchawa.adapters.discord.discord_audio_input_adapter import (
     DiscordAudioInputAdapter,
 )
-
 from sluchawa.ports.audio_input_port import AudioInputPort
 
 

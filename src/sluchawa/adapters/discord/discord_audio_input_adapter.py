@@ -46,8 +46,10 @@ class DiscordAudioInputAdapter:
 
             audio.file.seek(0)
             file_path = self._output_dir / f"{username}.ogg"
-            with open(file_path, "wb") as f: # noqa: SIM115
+            # fmt: off
+            with open(file_path, "wb") as f:
                 f.write(audio.file.read())
+            # fmt: on
 
             saved_paths.append(file_path)
 
