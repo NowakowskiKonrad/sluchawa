@@ -1,4 +1,4 @@
-import httpx # type: ignore
+import httpx  # type: ignore
 from loguru import logger
 
 
