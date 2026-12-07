@@ -9,12 +9,13 @@ authors = [
 requires-python = ">=3.12"
 dependencies = [
     "faster-whisper>=1.2.1",
-    "langchain>=1.4.7",
     "loguru>=0.8.0",
     "mypy>=2.4.1",
     "py-cord[voice]@git+https://github.com/Pycord-Development/pycord@673a315f97f4d0351e680ec988c4e16c09077038",
     "pytest>=9.2.0",
     "ruff>=0.17.4",
+    "sounddevice>=0.5",
+    "soundfile>=0.14.0",
 ]
 
 [project.scripts]
@@ -29,3 +30,7 @@ dev = [
     "pytest>=9.2.0",
     "pytest-mock>=3.17.0",
 ]
+
+[[tool.mypy.overrides]]
+module = ["sounddevice", "soundfile"]
+ignore_missing_imports = true
