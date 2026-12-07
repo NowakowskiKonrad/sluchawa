@@ -1,5 +1,6 @@
-from pathlib import Path
 import queue
+from pathlib import Path
+
 from loguru import logger
 
 
