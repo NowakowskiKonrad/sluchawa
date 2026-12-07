@@ -70,7 +70,7 @@ def create_bot(domain_port: AudioInputPort) -> SluchawaBot:
             domain_port=bot._domain_port, voice_client=voice_client
         )
 
-        member = ctx.guild.me
+        member = ctx.guild.me # type: ignore
         await member.edit(nick="🔴 RECORDING")
 
         adapter.start_recording()
@@ -89,7 +89,7 @@ def create_bot(domain_port: AudioInputPort) -> SluchawaBot:
         await ctx.defer()
         adapter = bot._active_adapter
 
-        member = ctx.guild.me
+        member = ctx.guild.me # type: ignore
         await member.edit(nick="Słuchawa")
 
         bot._active_adapter = None

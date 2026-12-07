@@ -25,10 +25,10 @@ class DiscordAudioInputAdapter:
         self._output_dir = Path("./recordings") / self.session_id
         self._output_dir.mkdir(parents=True, exist_ok=True)
         self._sink = discord.sinks.OGGSink()
-        self._voice_client.start_recording(
-            self._sink,
-            self.add_audio_to_queue
-        )
+        self._voice_client.start_recording( # type: ignore
+            self._sink, # type: ignore
+            self.add_audio_to_queue # type: ignore
+        ) # type: ignore
 
     def stop_recording(self) -> None:
         self._voice_client.stop_recording()
