@@ -1,0 +1,4 @@
+[faster_whisper]
+model_size = "medium"
+device = "cuda"
+language = "pl"
