@@ -24,8 +24,8 @@ FROM base AS runtime
 ENV PYTHONUNBUFFERED=1 \
     PATH="/app/.venv/bin:$PATH"
 RUN useradd --system --uid 10001 --create-home --shell /usr/sbin/nologin appuser && \
-    mkdir -p /data && \
-    chown appuser:appuser /data
+    mkdir -p /app/recordings && \
+    chown appuser:appuser /app/recordings
 COPY --from=builder /app/.venv /app/.venv
 USER appuser
 CMD ["sluchawa"]
