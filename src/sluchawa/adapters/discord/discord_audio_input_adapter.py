@@ -41,7 +41,7 @@ class DiscordAudioInputAdapter:
         saved_paths: list[Path] = []
 
         for user, audio in active_sink.audio_data.items():
-            raw_username = getattr(user, "name", str(user))
+            raw_username = self._resolve_server_username(user)
             username = re.sub(r'[<>:"/\\|?*\s]+', "_", raw_username.strip()).strip("._") or "unknown_user"
 
             audio.file.seek(0)
@@ -52,3 +52,25 @@ class DiscordAudioInputAdapter:
             saved_paths.append(file_path)
 
         self._domain_port.submit_audio(saved_paths)
+
+    def _resolve_server_username(self, user: object) -> str:
+        member = user
+        guild = getattr(self._voice_client, "guild", None)
+        user_id = getattr(user, "id", None)
+
+        if guild is not None and user_id is not None:
+            member = guild.get_member(user_id) or user
+
+        nick = getattr(member, "nick", None)
+        if nick:
+            return str(nick)
+
+        display_name = getattr(member, "display_name", None)
+        if display_name:
+            return str(display_name)
+
+        name = getattr(member, "name", None)
+        if name:
+            return str(name)
+
+        return str(user)

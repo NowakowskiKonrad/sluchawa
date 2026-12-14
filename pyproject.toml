@@ -38,3 +38,7 @@ dev = [
 [[tool.mypy.overrides]]
 module = ["sounddevice", "soundfile"]
 ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["sounddevice", "soundfile", "faster_whisper"]
+ignore_missing_imports = true
