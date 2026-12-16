@@ -7,7 +7,7 @@ FROM base AS builder
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git \
     && rm -rf /var/lib/apt/lists/*
-COPY --from=ghcr.io/astral-sh/uv:0.13.10 /uv /bin/
+COPY --from=ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f /uv /bin/
 ENV UV_PYTHON_DOWNLOADS=never \
     UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
@@ -15,17 +15,17 @@ ENV UV_PYTHON_DOWNLOADS=never \
 RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=bind,source=uv.lock,target=uv.lock \
     --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
-    uv sync --locked --no-editable --no-install-project
-COPY . /app
-RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --locked --no-editable
+    uv sync --locked --no-install-project
 
 FROM base AS runtime
 ENV PYTHONUNBUFFERED=1 \
-    PATH="/app/.venv/bin:$PATH"
+    PATH="/app/.venv/bin:$PATH" \
+    PYTHONPATH="/app/src"
 RUN useradd --system --uid 10001 --create-home --shell /usr/sbin/nologin appuser && \
     mkdir -p /app/recordings && \
     chown appuser:appuser /app/recordings
 COPY --from=builder /app/.venv /app/.venv
+COPY src /app/src
+RUN python -m compileall -q /app/src
 USER appuser
-CMD ["sluchawa"]
+CMD ["python", "-m", "sluchawa.main"]
